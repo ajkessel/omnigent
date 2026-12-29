@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { ContentSearchInput } from "@/lib/contentSearch";
 import { isMacPlatform } from "@/lib/hotkeys";
+import { layoutKeyCode } from "@/lib/shortcuts/chord";
 
 export type TextSearchOptionId = "case" | "word" | "regex" | "filter";
 
@@ -98,7 +99,9 @@ export function useTextSearchOptionKeys(
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
       if (!event.altKey || event.metaKey || event.ctrlKey || event.shiftKey || event.repeat) return;
-      const option = TEXT_SEARCH_OPTIONS.find((candidate) => candidate.code === event.code);
+      const option = TEXT_SEARCH_OPTIONS.find(
+        (candidate) => candidate.code === layoutKeyCode(event),
+      );
       const current = latest.current;
       const within = current.scope();
       const focused = document.activeElement;

@@ -12,7 +12,7 @@ export interface Chord {
   ctrl?: boolean;
   alt?: boolean;
   shift?: boolean;
-  /** Matched against `KeyboardEvent.code`, for keys whose character Alt or Shift rewrites. */
+  /** Matched against the key's `layoutKeyCode`, for keys whose character Alt or Shift rewrites. */
   code?: string;
   /** Matched against `KeyboardEvent.key`, ignoring case, for keys that follow the layout. */
   key?: string;
@@ -36,11 +36,41 @@ export interface KeyChordInput {
   altGraph?: boolean;
 }
 
+/** `keyCode` values for punctuation, including Firefox's own for `;`, `=` and `-`. */
+const PUNCTUATION_CODES: Record<number, string> = {
+  59: "Semicolon",
+  61: "Equal",
+  173: "Minus",
+  186: "Semicolon",
+  187: "Equal",
+  188: "Comma",
+  189: "Minus",
+  190: "Period",
+  191: "Slash",
+  192: "Backquote",
+  219: "BracketLeft",
+  220: "Backslash",
+  221: "BracketRight",
+  222: "Quote",
+};
+const PRINTABLE_CODE = new RegExp(`^(Key[A-Z]|${Object.values(PUNCTUATION_CODES).join("|")})$`);
+
+/**
+ * The `code` for the key the user's layout puts here, such as Dvorak's K on the QWERTY V key.
+ * Read from `keyCode`, which follows the layout even when Option rewrites `key`.
+ */
+export function layoutKeyCode(event: { code: string; keyCode: number }): string {
+  const { code, keyCode } = event;
+  if (!PRINTABLE_CODE.test(code)) return code;
+  if (keyCode >= 65 && keyCode <= 90) return `Key${String.fromCharCode(keyCode)}`;
+  return PUNCTUATION_CODES[keyCode] ?? code;
+}
+
 /** The matchable fields of a DOM keydown. */
 export function keyChordInput(event: globalThis.KeyboardEvent): KeyChordInput {
   return {
     key: event.key,
-    code: event.code,
+    code: layoutKeyCode(event),
     metaKey: event.metaKey,
     ctrlKey: event.ctrlKey,
     altKey: event.altKey,

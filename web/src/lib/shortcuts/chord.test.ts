@@ -6,6 +6,7 @@ import {
   chordKeys,
   chordMatches,
   type KeyChordInput,
+  layoutKeyCode,
 } from "./chord";
 
 function press(init: Partial<KeyChordInput> & { key: string }): KeyChordInput {
@@ -179,5 +180,18 @@ describe("chordAriaShortcut", () => {
     expect(chordAriaShortcut({ mod: true, key: "Backspace" }, false)).toBe("Control+Backspace");
     expect(chordAriaShortcut({ key: "Escape" }, true)).toBe("Escape");
     expect(chordAriaShortcut({ mod: true, key: "Enter" }, true)).toBe("Meta+Enter");
+  });
+});
+
+describe("layoutKeyCode", () => {
+  it.each([
+    ["Dvorak K on the QWERTY V key", "KeyV", 75, "KeyK"],
+    ["Dvorak comma on the QWERTY W key", "KeyW", 188, "Comma"],
+    ["Dvorak W on the QWERTY comma key", "Comma", 87, "KeyW"],
+    ["no keyCode, as on a synthetic event", "KeyV", 0, "KeyV"],
+    ["a digit", "Digit1", 49, "Digit1"],
+    ["a numpad key", "NumpadSubtract", 189, "NumpadSubtract"],
+  ])("reads %s", (_case, code, keyCode, expected) => {
+    expect(layoutKeyCode({ code, keyCode })).toBe(expected);
   });
 });

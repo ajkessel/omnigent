@@ -44,6 +44,7 @@ import {
 } from "@/components/KeyboardShortcut";
 import { useDesktopCommand } from "@/lib/desktopCommands";
 import { hasCommandModifier } from "@/lib/hotkeys";
+import { layoutKeyCode } from "@/lib/shortcuts/chord";
 import { shortcutAriaKeys, shortcutKeys } from "@/lib/shortcuts/registry";
 import { focusedBrowserView, supportsDesktopCommands } from "@/lib/nativeBridge";
 import {
@@ -254,7 +255,9 @@ const SEARCH_FOCUS_ABANDON_EVENTS = ["pointerdown", "keydown", "focusin"] as con
 
 /** Whether *event* is the content-search shortcut, Cmd/Ctrl+Shift+F. */
 function isContentSearchChord(event: globalThis.KeyboardEvent): boolean {
-  return event.code === "KeyF" && hasCommandModifier(event) && event.shiftKey && !event.altKey;
+  return (
+    layoutKeyCode(event) === "KeyF" && hasCommandModifier(event) && event.shiftKey && !event.altKey
+  );
 }
 
 const OPEN_TAB_ACTIVE_CLASS =
